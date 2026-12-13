@@ -504,7 +504,7 @@
     // 1. Ressources : séquence vidéo découpée en images
     // ======================================================================
     const EMBED = window.__EMBED || null;   // aperçu en un fichier : images intégrées
-    const NB = 124;                          // nombre d'images de la séquence
+    const NB = 154;                          // nombre d'images de la séquence
     const FIN = 0.94;                        // la dernière image est atteinte à 94 % du récit
     const srcImage = i => EMBED ? EMBED.seq[i] : 'images/sequence/f' + String(i).padStart(3, '0') + '.webp';
 
@@ -549,14 +549,15 @@
     }
 
     let souris = { x: 0, y: 0 }, sourisL = { x: 0, y: 0 };
+    let posCourante = 0;
     function peindre(img, alpha) {
       const iw = img.naturalWidth, ih = img.naturalHeight;
-      // cadrage "cover" avec 4 % de marge pour le léger mouvement de la souris
-      const marge = 1.04;
+      // cadrage "cover" avec 2 % de marge pour le léger mouvement de la souris (moins d agrandissement = image plus nette)
+      const marge = 1.02;
       const s = Math.max(W / iw, H / ih) * marge;
       const dw = iw * s, dh = ih * s;
-      // sur écran vertical, on garde la voiture (à droite de l'image) dans le cadre
-      const focaleX = W / H < 1 ? 0.78 : 0.5;
+      // sur mobile, le cadrage suit la voiture : à droite au départ, puis centrée dès qu'elle approche de la porte
+      const focaleX = W / H < 1 ? 0.5 + 0.22 * (1 - clamp(posCourante / 40, 0, 1)) : 0.5;
       let x = (W - dw) * focaleX - sourisL.x * (dw - W) * 0.25;
       let y = (H - dh) / 2 - sourisL.y * (dh - H) * 0.25;
       x = clamp(x, W - dw, 0); y = clamp(y, H - dh, 0);
@@ -566,6 +567,7 @@
 
     function dessiner(p) {
       const pos = clamp(p / FIN, 0, 1) * (NB - 1);
+      posCourante = pos;
       const i0 = Math.floor(pos), f = pos - i0;
       const a = proche(i0);
       if (a < 0) return;
