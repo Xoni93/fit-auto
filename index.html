@@ -195,14 +195,50 @@
     .bloc .titre-bloc { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 48px; }
     .bloc .titre-bloc h2 { font-size: clamp(32px, 4vw, 52px); line-height: 1.05; max-width: 16ch; margin-top: 16px; }
     .bloc .titre-bloc p { max-width: 460px; color: var(--gris); margin: 0; }
-    .grille { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    .presta { border-radius: calc(var(--radius) * 2); overflow: hidden; background: #131836; border: 1px solid rgba(255, 255, 255, 0.07); height: 100%; display: flex; flex-direction: column; }
-    .presta .photo { aspect-ratio: 4 / 3; overflow: hidden; }
+    /* ---------- Prestations ---------- */
+    .prestations { overflow: hidden; background-color: var(--carbon); background-image: linear-gradient(to right, rgba(171, 182, 196, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(171, 182, 196, 0.05) 1px, transparent 1px); background-size: 40px 40px; }
+    .halo-presta { position: absolute; top: -80px; left: 50%; width: 650px; max-width: 100%; height: 300px; transform: translateX(-50%); border-radius: 50%; background: rgba(214, 85, 90, 0.14); filter: blur(120px); pointer-events: none; }
+    .prestations .contenu { position: relative; }
+    .tete-presta { max-width: 760px; margin: 0 auto 40px; text-align: center; }
+    .tete-presta h2 { font-size: clamp(32px, 4vw, 52px); line-height: 1.08; margin: 18px 0 16px; text-wrap: balance; }
+    .tete-presta p { color: var(--gris); margin: 0 auto; max-width: 620px; font-size: 17px; }
+    .tete-presta .badge::before { animation: pulse 2s ease-in-out infinite; }
+    .filtres { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: fit-content; max-width: 100%; margin: 0 auto 44px; padding: 6px; border-radius: calc(var(--radius) * 2); background: var(--carte); border: 1px solid rgba(255, 255, 255, 0.08); }
+    .filtre { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: 0; border-radius: calc(var(--radius) * 1.5); background: transparent; color: var(--gris); font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color 200ms ease, color 200ms ease, transform 160ms var(--ease-out); }
+    .filtre:active { transform: scale(0.97); }
+    .filtre .nb { padding: 1px 8px; border-radius: 999px; font-size: 12px; background: rgba(255, 255, 255, 0.08); color: var(--gris-2); transition: background-color 200ms ease, color 200ms ease; }
+    .filtre[aria-pressed="true"] { background: var(--ambre); color: #fff; font-weight: 600; box-shadow: 0 4px 14px -4px rgba(136, 23, 27, 0.6); }
+    .filtre[aria-pressed="true"] .nb { background: rgba(255, 255, 255, 0.2); color: #fff; }
+    .grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .presta { display: flex; flex-direction: column; border-radius: calc(var(--radius) * 2); overflow: hidden; background: var(--carte); border: 1px solid rgba(255, 255, 255, 0.08); transition: transform 300ms var(--ease-out), border-color 300ms ease, box-shadow 300ms ease; }
+    .presta[hidden] { display: none; }
+    .presta .photo { aspect-ratio: 16 / 9; overflow: hidden; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
     .presta img { width: 100%; height: 100%; object-fit: cover; transition: transform 400ms var(--ease-out); }
-    .presta .corps { padding: 20px 22px 24px; }
-    .presta .code { font-family: var(--mono); font-size: 11px; color: var(--ambre-clair); letter-spacing: 0.14em; text-transform: uppercase; }
-    .presta h3 { font-family: var(--display); font-size: 20px; margin: 8px 0 6px; }
-    .presta p { margin: 0; color: var(--gris); font-size: 14px; }
+    .presta .corps { flex: 1; display: flex; flex-direction: column; padding: 24px 26px 26px; }
+    .presta .haut { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    .tuile-ico { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: calc(var(--radius) * 1.5); background: rgba(214, 85, 90, 0.1); border: 1px solid rgba(214, 85, 90, 0.22); color: var(--ambre-clair); transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease; }
+    .tuile-ico svg { width: 24px; height: 24px; }
+    .etiquette { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; color: var(--gris-2); background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); text-align: right; }
+    .presta h3 { font-family: var(--display); font-size: 20px; font-weight: 700; margin: 0 0 10px; transition: color 200ms ease; }
+    .presta p { margin: 0 0 20px; color: var(--gris); font-size: 14px; line-height: 1.65; }
+    .puces { list-style: none; margin: 0 0 26px; padding: 16px 0 0; border-top: 1px solid rgba(255, 255, 255, 0.06); display: grid; gap: 10px; }
+    .puces li { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--texte); }
+    .coche { width: 16px; height: 16px; flex: none; color: var(--ambre-clair); stroke-width: 2.2; }
+    .lien-devis { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 4px 0; background: none; border: 0; color: var(--ambre-clair); font-size: 14px; font-weight: 600; cursor: pointer; transition: color 200ms ease, transform 160ms var(--ease-out); }
+    .lien-devis:active { transform: scale(0.97); }
+    .fleche { width: 16px; height: 16px; stroke-width: 2; transition: transform 300ms var(--ease-out); }
+    .bandeau-devis { position: relative; overflow: hidden; margin-top: 56px; padding: clamp(24px, 3vw, 40px); padding-left: calc(clamp(24px, 3vw, 40px) + 6px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 32px; border-radius: calc(var(--radius) * 2); background: var(--carte); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: var(--ombre); }
+    .bandeau-devis::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: linear-gradient(180deg, var(--ambre-clair), var(--ambre)); }
+    .bandeau-devis .txt { display: flex; align-items: center; gap: 16px; flex: 1 1 380px; }
+    .bandeau-devis h3 { font-family: var(--display); font-size: clamp(18px, 2vw, 21px); margin: 0 0 4px; }
+    .bandeau-devis p { margin: 0; color: var(--gris); }
+    .bandeau-devis b { color: var(--texte); font-weight: 600; }
+    .actions-devis { display: flex; flex-wrap: wrap; gap: 14px; }
+    .bouton-tel, .bouton-devis { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 22px; border-radius: calc(var(--radius) * 1.5); font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, box-shadow 200ms ease, transform 160ms var(--ease-out); }
+    .bouton-tel { border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.03); color: var(--texte); }
+    .bouton-tel svg { width: 16px; height: 16px; color: var(--ambre-clair); }
+    .bouton-devis { border: 0; background: var(--ambre); color: #fff; box-shadow: 0 10px 24px -8px rgba(136, 23, 27, 0.6); }
+    .bouton-tel:active, .bouton-devis:active { transform: scale(0.97); }
     .parcours { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; counter-reset: e; }
     .parcours li { border-radius: calc(var(--radius) * 1.5); padding: 24px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.07); }
     .parcours .n { font-family: var(--display); font-size: 40px; font-weight: 700; line-height: 1; color: var(--ambre-clair); }
@@ -233,7 +269,15 @@
       .etapes-nav button:hover .pt { background: var(--ambre-clair); }
       .appel:hover { background: rgba(255, 255, 255, 0.08); }
       .cta-large:hover { background: linear-gradient(90deg, var(--ambre-clair), #bc2a2f); }
+      .presta:hover { transform: translateY(-4px); border-color: rgba(214, 85, 90, 0.55); box-shadow: 0 12px 32px -8px rgba(214, 85, 90, 0.2), 0 0 0 1px rgba(214, 85, 90, 0.25); }
       .presta:hover img { transform: scale(1.04); }
+      .presta:hover .tuile-ico { background: var(--ambre); border-color: var(--ambre); color: #fff; }
+      .presta:hover h3 { color: var(--ambre-clair); }
+      .presta:hover .fleche, .bouton-devis:hover .fleche { transform: translateX(6px); }
+      .lien-devis:hover { color: #e8836b; }
+      .filtre:hover { color: #fff; }
+      .bouton-tel:hover { border-color: rgba(214, 85, 90, 0.5); color: var(--ambre-clair); }
+      .bouton-devis:hover { background: var(--orange); box-shadow: 0 12px 28px -8px rgba(188, 42, 47, 0.7); }
       #modale .fermer:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
       .envoyer:hover { background: var(--ambre-clair); }
     }
@@ -294,6 +338,10 @@
       .chap-3 { padding-bottom: 88px; }
       .hero .actions .bouton { flex: 1 1 100%; }
       .grille, .parcours { grid-template-columns: 1fr; }
+      .filtres { width: 100%; }
+      .filtre { flex: 1 1 auto; justify-content: center; padding: 10px 12px; }
+      .actions-devis, .bouton-tel, .bouton-devis { width: 100%; }
+      .bandeau-devis .txt .tuile-ico { display: none; }
       .coord { grid-template-columns: 1fr; }
       .coord .droite { text-align: left; }
       .deux { grid-template-columns: 1fr; }
@@ -302,6 +350,8 @@
     @media (prefers-reduced-motion: reduce) {
       .souris i, .telemetrie .pulse { animation: none; }
       .presta img { transition: none; }
+      .presta, .fleche { transition: none; }
+      .tete-presta .badge::before { animation: none; }
       .nav-chap button { transition: border-color 200ms ease; }
       .nav-chap .ico, .nav-chap .titre { transform: none !important; }
       .js .chap-1 .carte, .js .chap-2 .carte, .js .chap-3 .carte-fin { transform: none; filter: none; transition: opacity 300ms ease; }
@@ -363,6 +413,7 @@
 
   <main id="haut">
     <div id="recit">
+      <!-- 01 Approche -->
       <section class="chap chap-0" aria-labelledby="t0">
         <div class="hero">
           <span class="badge">Carrosserie &amp; Peinture · Pringy, Annecy</span>
@@ -428,23 +479,95 @@
     </div>
 
     <!-- Prestations -->
-    <section class="bloc" id="prestations" aria-labelledby="t-presta">
+    <section class="bloc prestations" id="prestations" aria-labelledby="t-presta">
+      <div class="halo-presta" aria-hidden="true"></div>
       <div class="contenu">
-        <div class="titre-bloc">
-          <div>
-            <span class="badge">Prestations</span>
-            <h2 class="display" id="t-presta">Ce qu'on répare à l'atelier</h2>
-          </div>
+        <div class="tete-presta">
+          <span class="badge">Prestations</span>
+          <h2 class="display" id="t-presta">Ce qu'on répare à l'atelier</h2>
           <p>De la rayure au choc important, sur toutes les marques, voitures et utilitaires légers. Chaque réparation commence par un devis clair, que vous validez avant qu'on commence.</p>
         </div>
-        <ul class="grille">
-          <li><article class="presta"><div class="photo"><img data-src="debosselage" alt="Un carrossier débosselle une portière sous un panneau lumineux à bandes" loading="lazy" /></div><div class="corps"><span class="code">Carrosserie</span><h3>Débosselage sans peinture</h3><p>Petites bosses de parking ou de grêle, redressées par l'intérieur quand la peinture n'est pas abîmée.</p></div></article></li>
-          <li><article class="presta"><div class="photo"><img data-src="teinte" alt="Mesure de la teinte sur l'aile d'une voiture rouge, nuancier posé sur le capot" loading="lazy" /></div><div class="corps"><span class="code">Peinture</span><h3>Recherche de teinte</h3><p>La couleur est mesurée sur votre voiture, pas seulement d'après le code constructeur, pour une reprise invisible.</p></div></article></li>
-          <li><article class="presta"><div class="photo"><img data-src="poncage" alt="Ponçage d'un pare-chocs en apprêt avec aspiration des poussières" loading="lazy" /></div><div class="corps"><span class="code">Carrosserie</span><h3>Pare-chocs et éléments</h3><p>Réparation plastique, ponçage et apprêt, ou remplacement quand la pièce n'est plus récupérable.</p></div></article></li>
-          <li><article class="presta"><div class="photo"><img data-src="lustrage" alt="Lustrage d'un capot rouge à la polisseuse sous une lampe d'inspection" loading="lazy" /></div><div class="corps"><span class="code">Finition</span><h3>Lustrage et polissage</h3><p>Micro-rayures, traces de lavage, vernis terne : la peinture retrouve sa profondeur.</p></div></article></li>
-          <li><article class="presta"><div class="photo"><img data-src="optiques" alt="Phare à moitié jauni, à moitié rénové et transparent" loading="lazy" /></div><div class="corps"><span class="code">Finition</span><h3>Rénovation des optiques</h3><p>Phares jaunis ou opaques remis à neuf : meilleur éclairage la nuit, contrôle technique plus serein.</p></div></article></li>
-          <li><article class="presta"><div class="photo"><img data-src="freins" alt="Un mécanicien contrôle un étrier et un disque de frein sur une voiture levée" loading="lazy" /></div><div class="corps"><span class="code">En complément</span><h3>Mécanique</h3><p>Freinage, entretien courant et petites réparations, pour profiter du passage au garage.</p></div></article></li>
-        </ul>
+        <div class="filtres" role="group" aria-label="Filtrer les prestations">
+          <button type="button" class="filtre" data-filtre="tout" aria-pressed="true">Toutes <span class="nb">6</span></button>
+          <button type="button" class="filtre" data-filtre="carrosserie" aria-pressed="false">Carrosserie <span class="nb">2</span></button>
+          <button type="button" class="filtre" data-filtre="peinture" aria-pressed="false">Peinture &amp; finition <span class="nb">3</span></button>
+          <button type="button" class="filtre" data-filtre="mecanique" aria-pressed="false">Mécanique <span class="nb">1</span></button>
+        </div>
+        <div class="grille" id="grille-presta" aria-live="polite">
+          <article class="presta" data-categorie="carrosserie">
+            <div class="photo"><img data-src="debosselage" alt="Un carrossier débosselle une portière sous un panneau lumineux à bandes" loading="lazy" /></div>
+            <div class="corps">
+              <div class="haut"><span class="tuile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9" /> <path d="m18 15 4-4" /> <path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5" /></svg></span><span class="etiquette">Sans repeindre</span></div>
+              <h3>Débosselage sans peinture</h3>
+              <p>Petites bosses de parking ou de grêle, redressées par l'intérieur quand la peinture n'est pas abîmée.</p>
+              <ul class="puces"><li><svg class="coche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Bosses de parking</span></li><li><svg class="coche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Dégâts de grêle</span></li></ul>
+              <button type="button" class="lien-devis" data-devis data-type="Bosse sans peinture abîmée"><span>Demander un devis</span><svg class="fleche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></button>
+            </div>
+          </article>
+          <article class="presta" data-categorie="peinture">
+            <div class="photo"><img data-src="teinte" alt="Mesure de la teinte sur l'aile d'une voiture rouge, nuancier posé sur le capot" loading="lazy" /></div>
+            <div class="corps">
+              <div class="haut"><span class="tuile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /> <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /> <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /> <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /> <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /></svg></span><span class="etiquette">Teinte mesurée</span></div>
+              <h3>Recherche de teinte</h3>
+              <p>La couleur est mesurée sur votre voiture, pas seulement d'après le code constructeur, pour une reprise invisible.</p>
+              <ul class="puces"><li><svg class="coche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Mesure sur votre voiture</span></li><li><svg class="coche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Raccord invisible</span></li></ul>
+              <button type="button" class="lien-devis" data-devis data-type="Choc ou rayure"><span>Demander un devis</span><svg class="fleche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></button>
+            </div>
+          </article>
+          <article class="presta" data-categorie="carrosserie">
+            <div class="photo"><img data-src="poncage" alt="Ponçage d'un pare-chocs en apprêt avec aspiration des poussières" loading="lazy" /></div>
+            <div class="corps">
+              <div class="haut"><span class="tuile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8" /> <path d="M7 14h.01" /> <path d="M17 14h.01" /> <rect width="18" height="8" x="3" y="10" rx="2" /> <path d="M5 18v2" /> <path d="M19 18v2" /></svg></span><span class="etiquette">Réparer ou remplacer</span></div>
+              <h3>Pare-chocs et éléments</h3>
+              <p>Réparation plastique, ponçage et apprêt, ou remplacement quand la pièce n'est plus récupérable.</p>
+              <ul class="puces"><li><svg class="coche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Réparation plastique</span></li><li><svg class="coche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Peinture en cabine</span></li></ul>
+              <button type="button" class="lien-devis" data-devis data-type="Pare-chocs"><span>Demander un devis</span><svg class="fleche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></button>
+            </div>
+          </article>
+          <article class="presta" data-categorie="peinture">
+            <div class="photo"><img data-src="lustrage" alt="Lustrage d'un capot rouge à la polisseuse sous une lampe d'inspection" loading="lazy" /></div>
+            <div class="corps">
+              <div class="haut"><span class="tuile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></svg></span><span class="etiquette">Finition</span></div>
+              <h3>Lustrage et polissage</h3>
+              <p>Micro-rayures, traces de lavage, vernis terne : la peinture retrouve sa profondeur.</p>
+              <ul class="puces"><li><svg class="coche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Micro-rayures</span></li><li><svg class="coche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Vernis ravivé</span></li></ul>
+              <button type="button" class="lien-devis" data-devis data-type="Lustrage"><span>Demander un devis</span><svg class="fleche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></button>
+            </div>
+          </article>
+          <article class="presta" data-categorie="peinture">
+            <div class="photo"><img data-src="optiques" alt="Phare à moitié jauni, à moitié rénové et transparent" loading="lazy" /></div>
+            <div class="corps">
+              <div class="haut"><span class="tuile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /> <path d="M9 18h6" /> <path d="M10 22h4" /></svg></span><span class="etiquette">Avant le contrôle technique</span></div>
+              <h3>Rénovation des optiques</h3>
+              <p>Phares jaunis ou opaques remis à neuf : meilleur éclairage la nuit, contrôle technique plus serein.</p>
+              <ul class="puces"><li><svg class="coche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Phares jaunis ou opaques</span></li><li><svg class="coche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Meilleur éclairage</span></li></ul>
+              <button type="button" class="lien-devis" data-devis data-type="Phares jaunis"><span>Demander un devis</span><svg class="fleche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></button>
+            </div>
+          </article>
+          <article class="presta" data-categorie="mecanique">
+            <div class="photo"><img data-src="freins" alt="Un mécanicien contrôle un étrier et un disque de frein sur une voiture levée" loading="lazy" /></div>
+            <div class="corps">
+              <div class="haut"><span class="tuile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" /></svg></span><span class="etiquette">En complément</span></div>
+              <h3>Mécanique</h3>
+              <p>Freinage, entretien courant et petites réparations, pour profiter du passage au garage.</p>
+              <ul class="puces"><li><svg class="coche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Freinage</span></li><li><svg class="coche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Entretien courant</span></li></ul>
+              <button type="button" class="lien-devis" data-devis data-type="Autre"><span>Demander un devis</span><svg class="fleche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></button>
+            </div>
+          </article>
+        </div>
+        <div class="bandeau-devis">
+          <div class="txt">
+            <span class="tuile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /> <circle cx="7" cy="17" r="2" /> <path d="M9 17h6" /> <circle cx="17" cy="17" r="2" /></svg></span>
+            <div>
+              <h3>Un choc, une rayure, un doute ?</h3>
+              <p>Devis détaillé avant toute intervention, et <b>véhicule de prêt</b> pendant l'immobilisation.</p>
+            </div>
+          </div>
+          <div class="actions-devis">
+            <a class="bouton-tel" href="tel:+33986649758"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" /></svg><span>09 86 64 97 58</span></a>
+            <button type="button" class="bouton-devis" data-devis><span>Demander un devis</span><svg class="fleche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -746,7 +869,33 @@
       modale.classList.remove('ouverte');
       if (dernierFocus) dernierFocus.focus();
     }
-    document.querySelectorAll('[data-devis]').forEach(b => b.addEventListener('click', ouvrir));
+    document.querySelectorAll('[data-devis]').forEach(b => b.addEventListener('click', () => {
+      // une carte de prestation pré-remplit le type de dégâts
+      if (b.dataset.type) document.getElementById('f-type').value = b.dataset.type;
+      ouvrir();
+    }));
+
+    // Filtre des prestations
+    const filtres = [...document.querySelectorAll('.filtre')];
+    const prestas = [...document.querySelectorAll('#grille-presta .presta')];
+    filtres.forEach(f => f.addEventListener('click', () => {
+      if (f.getAttribute('aria-pressed') === 'true') return;
+      filtres.forEach(x => x.setAttribute('aria-pressed', String(x === f)));
+      const choix = f.dataset.filtre;
+      let rang = 0;
+      prestas.forEach(c => {
+        const garde = choix === 'tout' || c.dataset.categorie === choix;
+        c.hidden = !garde;
+        if (!garde || !c.animate) return;
+        c.getAnimations().forEach(an => an.cancel());
+        c.animate(
+          reduit.matches
+            ? [{ opacity: 0 }, { opacity: 1 }]
+            : [{ opacity: 0, transform: 'translateY(12px) scale(0.98)' }, { opacity: 1, transform: 'none' }],
+          { duration: 300, delay: [0, 50, 90, 120, 145, 165][rang++] || 0, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'backwards' }
+        );
+      });
+    }));
     document.querySelectorAll('[data-fermer]').forEach(b => b.addEventListener('click', fermer));
     modale.addEventListener('click', e => { if (e.target === modale) fermer(); });
     document.addEventListener('keydown', e => {
