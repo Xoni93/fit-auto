@@ -505,7 +505,24 @@
     // ======================================================================
     const EMBED = window.__EMBED || null;   // aperçu en un fichier : images intégrées
     const NB = 265;                          // nombre d'images de la séquence
-    const FIN = 0.94;                        // la dernière image est atteinte à 94 % du récit
+    // Arrêts : pendant que le texte d'un chapitre est à l'écran, la voiture ralentit puis s'arrête.
+    // Chaque point = [progression du scroll, image affichée]. Deux points avec la même image = un arrêt.
+    // Les centres des chapitres 02, 03 et 04 sont à 0.345, 0.655 et 0.964 du récit.
+    const ARRETS = [
+      [0, 0],
+      [0.285, 100], [0.405, 100],    // 02 Arrivée : à l'entrée du garage
+      [0.595, 150], [0.715, 150],    // 03 Atelier : au milieu de l'atelier
+      [0.90, NB - 1], [1, NB - 1]    // 04 Cabine : arrêt final devant la cabine ouverte
+    ];
+    const lisse = t => t * t * (3 - 2 * t);   // départ et arrivée en douceur
+    function imageDe(p) {
+      p = clamp(p, 0, 1);
+      for (let k = 1; k < ARRETS.length; k++) {
+        const [p0, i0] = ARRETS[k - 1], [p1, i1] = ARRETS[k];
+        if (p <= p1) return i0 + (i1 - i0) * (k === 1 ? 1 - Math.pow(1 - (p - p0) / (p1 - p0), 2) : lisse((p - p0) / (p1 - p0)));
+      }
+      return NB - 1;
+    }
     const srcImage = i => EMBED ? EMBED.seq[i] : 'images/sequence/f' + String(i).padStart(3, '0') + '.webp';
 
     document.querySelectorAll('img[data-src]').forEach(img => {
@@ -566,7 +583,7 @@
     }
 
     function dessiner(p) {
-      const pos = clamp(p / FIN, 0, 1) * (NB - 1);
+      const pos = imageDe(p);
       posCourante = pos;
       const i0 = Math.floor(pos), f = pos - i0;
       const a = proche(i0);
@@ -597,7 +614,7 @@
       let ph = PHASES[0];
       PHASES.forEach(x => { if (p >= x[0]) ph = x; });
       elPhase.textContent = ph[1];
-      elAlt.textContent = Math.round(3 + 42 * Math.pow(1 - Math.min(p / FIN, 1), 1.4)) + ' m';
+      elAlt.textContent = Math.round(3 + 42 * Math.pow(1 - imageDe(p) / (NB - 1), 1.4)) + ' m';
       const idx = p < 0.25 ? 0 : p < 0.5 ? 1 : p < 0.75 ? 2 : 3;
       boutonsEtapes.forEach((b, i) => b.classList.toggle('actif', i === idx));
     }
@@ -647,7 +664,7 @@
         img.onload = () => {
           images[i] = img; pretes[i] = true; chargees++;
           if (chargees <= PREMIERES) jauge.style.width = (chargees / PREMIERES * 100) + '%';
-          if (Math.abs(i - clamp(actuel / FIN, 0, 1) * (NB - 1)) < 2) dessiner(actuel);
+          if (Math.abs(i - imageDe(actuel)) < 2) dessiner(actuel);
           ok();
         };
         img.onerror = () => ok();
