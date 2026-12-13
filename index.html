@@ -627,22 +627,43 @@
       souris.y = (e.clientY / window.innerHeight) * 2 - 1;
       relancer();
     }, { passive: true });
-    // Arrêts : quand le texte d'un chapitre arrive au centre de l'écran,
-    // le scroll se cale dessus et se bloque un court instant, puis reprend normalement.
-    const PAUSE_MS = 900;
+    // Arrêts : quand le texte d'un chapitre arrive au centre de l'écran, le scroll se cale dessus
+    // et reste bloqué. Un nouveau geste de scroll (molette, doigt ou clavier) le débloque.
+    // Les mouvements qui continuent sur leur lancée (inertie du trackpad) ne débloquent pas.
+    const CALME_MS = 250;   // il faut une courte pause dans le geste pour qu'un nouveau scroll compte
     const cartes = [...document.querySelectorAll('.chap-1 .carte, .chap-2 .carte, .chap-3 .carte-fin')];
-    let arrets = [], dernierY = window.scrollY, enPause = false, saut = false, dejaArrete = null;
+    let arrets = [], dernierY = window.scrollY, enPause = false, saut = false, dejaArrete = null, dernierGeste = 0;
     function calculerArrets() {
       arrets = cartes.map(c => {
         const r = c.getBoundingClientRect();
         return Math.round(r.top + window.scrollY + r.height / 2 - window.innerHeight / 2);
       });
     }
-    const bloquer = e => { if (enPause) e.preventDefault(); };
-    window.addEventListener('wheel', bloquer, { passive: false });
-    window.addEventListener('touchmove', bloquer, { passive: false });
+    function debloquer() {
+      enPause = false;
+      document.documentElement.classList.remove('pause');
+    }
+    function nouveauGeste() {
+      const maintenant = performance.now();
+      const nouveau = maintenant - dernierGeste > CALME_MS;
+      dernierGeste = maintenant;
+      return nouveau;
+    }
+    window.addEventListener('wheel', e => {
+      if (!enPause) return;
+      e.preventDefault();
+      if (nouveauGeste()) { debloquer(); window.scrollBy(0, Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY), 120)); }
+    }, { passive: false });
+    window.addEventListener('touchstart', () => {
+      if (enPause && performance.now() - dernierGeste > CALME_MS) debloquer();
+    }, { passive: true });
+    window.addEventListener('touchmove', e => {
+      if (enPause) { e.preventDefault(); dernierGeste = performance.now(); }
+    }, { passive: false });
     window.addEventListener('keydown', e => {
-      if (enPause && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'].includes(e.key)) e.preventDefault();
+      if (!enPause || !['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'].includes(e.key)) return;
+      if (e.repeat) { e.preventDefault(); return; }
+      debloquer();   // la touche fait ensuite défiler normalement
     });
     function verifierArret() {
       const y = window.scrollY;
@@ -650,10 +671,9 @@
         for (const a of arrets) {
           const franchi = (dernierY < a && y >= a) || (dernierY > a && y <= a);
           if (franchi && dejaArrete !== a) {
-            dejaArrete = a; enPause = true;
+            dejaArrete = a; enPause = true; dernierGeste = performance.now();
             document.documentElement.classList.add('pause');
             window.scrollTo({ top: a, behavior: 'auto' });
-            setTimeout(() => { enPause = false; document.documentElement.classList.remove('pause'); }, PAUSE_MS);
             dernierY = a;
             return;
           }
@@ -671,6 +691,7 @@
     document.querySelectorAll('[data-aller]').forEach(b => b.addEventListener('click', () => {
       const total = recit.offsetHeight - window.innerHeight;
       // un clic dans le menu va directement au chapitre, sans s'arrêter en route
+      debloquer();
       saut = true;
       clearTimeout(b._finSaut);
       const fin = () => { saut = false; dernierY = window.scrollY; dejaArrete = null; };
