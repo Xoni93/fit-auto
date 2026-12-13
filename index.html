@@ -298,14 +298,42 @@
       .appel:hover { background: rgba(255, 255, 255, 0.08); }
       .cta-large:hover { background: linear-gradient(90deg, var(--ambre-clair), #bc2a2f); }
       .chassis:hover::before, .chassis:hover .reflet { opacity: 1; }
-      .bouton-usine:hover { border-color: rgba(214, 85, 90, 0.75); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 6px 18px -4px rgba(214, 85, 90, 0.35); }
+      .bouton-usine:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 6px 18px -4px rgba(214, 85, 90, 0.35); }
       .bouton-usine:hover .fleche { transform: translateX(4px); }
       .bouton-devis:hover .fleche { transform: translateX(6px); }
       .filtre:hover { color: #fff; }
-      .bouton-tel:hover { border-color: rgba(214, 85, 90, 0.5); color: var(--ambre-clair); }
+      .bouton-tel:hover { color: var(--ambre-clair); }
       .bouton-devis:hover { background: var(--orange); box-shadow: 0 12px 28px -8px rgba(188, 42, 47, 0.7); }
       #modale .fermer:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
       .envoyer:hover { background: var(--ambre-clair); }
+    }
+
+
+    /* ---------- Bordures « aluminium usiné » sur tout le site ----------
+       Un liseré biseauté (clair en haut à gauche, sombre en bas à droite) remplace les bordures,
+       et s'illumine sous la souris comme sur les cartes Prestations. */
+    @property --lum { syntax: "<number>"; inherits: false; initial-value: 0; }
+    :where(.glass, .nav-chap button, .bouton, .badge, .souris, .mini div, .pastilles span, .carte .puce, .filtres, .filtre, .etiquette, .puits, .fenetre, .bouton-usine, .tuile-ico, .bandeau-devis, .bouton-tel, .bouton-devis, .parcours li, .hamon, #modale .fermer, .radios label, .envoyer, .succes .ok) { position: relative; }
+    .glass, .nav-chap button, .bouton, .badge, .souris, .mini div, .pastilles span, .carte .puce, .filtres, .filtre, .etiquette, .puits, .fenetre, .bouton-usine, .tuile-ico, .bandeau-devis, .bouton-tel, .bouton-devis, .parcours li, .hamon, #modale .fermer, .radios label, .envoyer, .succes .ok { border-color: transparent; }
+    .carte.bord-g { border-left-color: var(--ambre); }
+    .carte.bord-d { border-right-color: var(--ambre); }
+    :is(.glass, .nav-chap button, .bouton, .badge, .souris, .mini div, .pastilles span, .carte .puce, .filtres, .filtre, .etiquette, .puits, .fenetre, .bouton-usine, .tuile-ico, .bandeau-devis, .bouton-tel, .bouton-devis, .parcours li, .hamon, #modale .fermer, .radios label, .envoyer, .succes .ok)::after {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 3;
+      --lum: 0; transition: --lum 300ms ease;
+      background:
+        radial-gradient(160px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, calc(0.85 * var(--lum))), rgba(214, 85, 90, calc(0.6 * var(--lum))) 35%, transparent 70%),
+        linear-gradient(135deg, rgba(203, 213, 225, 0.55) 0%, rgba(148, 163, 184, 0.24) 32%, rgba(30, 41, 59, 0.85) 75%, rgba(15, 23, 42, 0.98) 100%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude;
+    }
+    /* champs du formulaire : même liseré, posé en fond (un champ ne peut pas avoir de ::after) */
+    .champ input[type=text], .champ input[type=tel], .champ select, .champ textarea {
+      border: 1.5px solid transparent !important;
+      background: linear-gradient(#1b2036, #1b2036) padding-box, linear-gradient(135deg, rgba(203, 213, 225, 0.55) 0%, rgba(148, 163, 184, 0.24) 32%, rgba(30, 41, 59, 0.85) 75%, rgba(15, 23, 42, 0.98) 100%) border-box !important;
+    }
+    .champ input:focus, .champ select:focus, .champ textarea:focus { background: linear-gradient(#1b2036, #1b2036) padding-box, linear-gradient(135deg, #fff 0%, var(--ambre-clair) 45%, var(--ambre) 100%) border-box !important; }
+    @media (hover: hover) and (pointer: fine) {
+      :is(.glass, .nav-chap button, .bouton, .badge, .souris, .mini div, .pastilles span, .carte .puce, .filtres, .filtre, .etiquette, .puits, .fenetre, .bouton-usine, .tuile-ico, .bandeau-devis, .bouton-tel, .bouton-devis, .parcours li, .hamon, #modale .fermer, .radios label, .envoyer, .succes .ok):hover::after { --lum: 1; }
     }
 
     /* ---------- Modale devis ---------- */
@@ -970,6 +998,18 @@
         });
         c.addEventListener('pointerleave', () => { c.style.transform = ''; });
       });
+    }
+
+    // Liseré métallique : le point lumineux suit la souris sur l'élément survolé
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      const cibles = '.glass, .nav-chap button, .bouton, .badge, .souris, .mini div, .pastilles span, .carte .puce, .filtres, .filtre, .etiquette, .puits, .fenetre, .bouton-usine, .tuile-ico, .bandeau-devis, .bouton-tel, .bouton-devis, .parcours li, .hamon, #modale .fermer, .radios label, .envoyer, .succes .ok';
+      document.addEventListener('pointermove', e => {
+        const el = e.target.closest && e.target.closest(cibles);
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      }, { passive: true });
     }
 
     // Filtre des prestations
