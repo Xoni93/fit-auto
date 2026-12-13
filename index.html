@@ -32,7 +32,7 @@
       --mono: Consolas, ui-monospace, monospace;
     }
     *, *::before, *::after { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--carbon); color: var(--texte); overflow-x: hidden; }
+    html, body { margin: 0; padding: 0; background: var(--carbon); color: var(--texte); overflow-x: clip; }
     body { font-family: var(--sans); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
     img { display: block; max-width: 100%; }
     a { color: inherit; }
@@ -131,6 +131,8 @@
     .chap-1 { align-items: center; }
     .chap-2 { align-items: center; justify-content: flex-end; }
     .chap-3 { align-items: center; }
+    html { scrollbar-gutter: stable; }   /* pas de décalage quand le scroll est brièvement bloqué */
+    html.pause, html.pause body { overflow: hidden; }
     .badge { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 999px; background: rgba(214, 85, 90, 0.1); border: 1px solid rgba(214, 85, 90, 0.3); color: var(--ambre-clair); font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
     .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
     .badge.vert { background: rgba(54, 211, 153, 0.1); border-color: rgba(54, 211, 153, 0.3); color: #36d399; font-size: 11px; }
@@ -505,24 +507,7 @@
     // ======================================================================
     const EMBED = window.__EMBED || null;   // aperçu en un fichier : images intégrées
     const NB = 265;                          // nombre d'images de la séquence
-    // Arrêts : pendant que le texte d'un chapitre est à l'écran, la voiture ralentit puis s'arrête.
-    // Chaque point = [progression du scroll, image affichée]. Deux points avec la même image = un arrêt.
-    // Les centres des chapitres 02, 03 et 04 sont à 0.345, 0.655 et 0.964 du récit.
-    const ARRETS = [
-      [0, 0],
-      [0.285, 100], [0.405, 100],    // 02 Arrivée : à l'entrée du garage
-      [0.595, 150], [0.715, 150],    // 03 Atelier : au milieu de l'atelier
-      [0.90, NB - 1], [1, NB - 1]    // 04 Cabine : arrêt final devant la cabine ouverte
-    ];
-    const lisse = t => t * t * (3 - 2 * t);   // départ et arrivée en douceur
-    function imageDe(p) {
-      p = clamp(p, 0, 1);
-      for (let k = 1; k < ARRETS.length; k++) {
-        const [p0, i0] = ARRETS[k - 1], [p1, i1] = ARRETS[k];
-        if (p <= p1) return i0 + (i1 - i0) * (k === 1 ? 1 - Math.pow(1 - (p - p0) / (p1 - p0), 2) : lisse((p - p0) / (p1 - p0)));
-      }
-      return NB - 1;
-    }
+    const FIN = 0.94;                        // la dernière image est atteinte à 94 % du récit
     const srcImage = i => EMBED ? EMBED.seq[i] : 'images/sequence/f' + String(i).padStart(3, '0') + '.webp';
 
     document.querySelectorAll('img[data-src]').forEach(img => {
@@ -583,7 +568,7 @@
     }
 
     function dessiner(p) {
-      const pos = imageDe(p);
+      const pos = clamp(p / FIN, 0, 1) * (NB - 1);
       posCourante = pos;
       const i0 = Math.floor(pos), f = pos - i0;
       const a = proche(i0);
@@ -614,7 +599,7 @@
       let ph = PHASES[0];
       PHASES.forEach(x => { if (p >= x[0]) ph = x; });
       elPhase.textContent = ph[1];
-      elAlt.textContent = Math.round(3 + 42 * Math.pow(1 - imageDe(p) / (NB - 1), 1.4)) + ' m';
+      elAlt.textContent = Math.round(3 + 42 * Math.pow(1 - Math.min(p / FIN, 1), 1.4)) + ' m';
       const idx = p < 0.25 ? 0 : p < 0.5 ? 1 : p < 0.75 ? 2 : 3;
       boutonsEtapes.forEach((b, i) => b.classList.toggle('actif', i === idx));
     }
@@ -642,8 +627,55 @@
       souris.y = (e.clientY / window.innerHeight) * 2 - 1;
       relancer();
     }, { passive: true });
+    // Arrêts : quand le texte d'un chapitre arrive au centre de l'écran,
+    // le scroll se cale dessus et se bloque un court instant, puis reprend normalement.
+    const PAUSE_MS = 900;
+    const cartes = [...document.querySelectorAll('.chap-1 .carte, .chap-2 .carte, .chap-3 .carte-fin')];
+    let arrets = [], dernierY = window.scrollY, enPause = false, saut = false, dejaArrete = null;
+    function calculerArrets() {
+      arrets = cartes.map(c => {
+        const r = c.getBoundingClientRect();
+        return Math.round(r.top + window.scrollY + r.height / 2 - window.innerHeight / 2);
+      });
+    }
+    const bloquer = e => { if (enPause) e.preventDefault(); };
+    window.addEventListener('wheel', bloquer, { passive: false });
+    window.addEventListener('touchmove', bloquer, { passive: false });
+    window.addEventListener('keydown', e => {
+      if (enPause && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'].includes(e.key)) e.preventDefault();
+    });
+    function verifierArret() {
+      const y = window.scrollY;
+      if (!enPause && !saut) {
+        for (const a of arrets) {
+          const franchi = (dernierY < a && y >= a) || (dernierY > a && y <= a);
+          if (franchi && dejaArrete !== a) {
+            dejaArrete = a; enPause = true;
+            document.documentElement.classList.add('pause');
+            window.scrollTo({ top: a, behavior: 'auto' });
+            setTimeout(() => { enPause = false; document.documentElement.classList.remove('pause'); }, PAUSE_MS);
+            dernierY = a;
+            return;
+          }
+        }
+        // on pourra de nouveau s'arrêter sur ce chapitre une fois qu'on s'en est éloigné
+        if (dejaArrete !== null && Math.abs(y - dejaArrete) > window.innerHeight * 0.5) dejaArrete = null;
+      }
+      dernierY = y;
+    }
+    window.addEventListener('scroll', verifierArret, { passive: true });
+    window.addEventListener('resize', calculerArrets);
+    window.addEventListener('load', calculerArrets);
+    calculerArrets();
+
     document.querySelectorAll('[data-aller]').forEach(b => b.addEventListener('click', () => {
       const total = recit.offsetHeight - window.innerHeight;
+      // un clic dans le menu va directement au chapitre, sans s'arrêter en route
+      saut = true;
+      clearTimeout(b._finSaut);
+      const fin = () => { saut = false; dernierY = window.scrollY; dejaArrete = null; };
+      window.addEventListener('scrollend', fin, { once: true });
+      b._finSaut = setTimeout(fin, 1500);
       window.scrollTo({ top: total * parseFloat(b.dataset.aller), behavior: reduit.matches ? 'auto' : 'smooth' });
     }));
 
@@ -664,7 +696,7 @@
         img.onload = () => {
           images[i] = img; pretes[i] = true; chargees++;
           if (chargees <= PREMIERES) jauge.style.width = (chargees / PREMIERES * 100) + '%';
-          if (Math.abs(i - imageDe(actuel)) < 2) dessiner(actuel);
+          if (Math.abs(i - clamp(actuel / FIN, 0, 1) * (NB - 1)) < 2) dessiner(actuel);
           ok();
         };
         img.onerror = () => ok();
