@@ -576,6 +576,9 @@
   }
 
   let cible = 0, actuel = 0, auto = false;
+  // Mode auto : parcours du hero en un temps fixe, piloté par l'horloge (pas par image)
+  const DUREE_AUTO = 11000;
+  let autoDebut = 0, autoDepart = 0, autoFin = 0, autoDuree = DUREE_AUTO;
   function progressionCible() {
     const r = hero.getBoundingClientRect();
     const total = hero.offsetHeight - window.innerHeight;
@@ -606,10 +609,15 @@
   }
   window.addEventListener('wheel', arreterAuto, { passive: true });
   window.addEventListener('touchstart', arreterAuto, { passive: true });
+  window.addEventListener('keydown', e => { if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'].includes(e.key)) arreterAuto(); });
   autoBtn.addEventListener('click', () => {
     if (auto) return arreterAuto();
     const max = hero.offsetHeight - window.innerHeight;
     if (window.scrollY >= max - 20) window.scrollTo({ top: 0, behavior: 'instant' });
+    autoDepart = window.scrollY; autoFin = max;
+    // la durée est proportionnelle à ce qu'il reste à parcourir
+    autoDebut = performance.now();
+    autoDuree = Math.max(1500, DUREE_AUTO * (autoFin - autoDepart) / max);
     auto = true;
     iconPlay.classList.add('hidden'); iconPause.classList.remove('hidden');
     autoTxt.textContent = 'Pause';
@@ -618,8 +626,12 @@
 
   function boucle() {
     if (auto) {
-      const max = hero.offsetHeight - window.innerHeight;
-      if (window.scrollY < max) window.scrollBy(0, max / 480); else arreterAuto();
+      const t = Math.min((performance.now() - autoDebut) / autoDuree, 1);
+      // départ et arrivée en douceur, vitesse régulière au milieu
+      const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      // 'instant' : sinon le défilement doux du site freine chaque pas
+      window.scrollTo({ top: autoDepart + (autoFin - autoDepart) * e, behavior: 'instant' });
+      if (t >= 1) arreterAuto();
     }
     progressionCible();
     actuel += (cible - actuel) * (reduit.matches ? 1 : 0.1);
